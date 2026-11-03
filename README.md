@@ -62,7 +62,9 @@ A super admin account is needed for these steps
    cp deploy/gws/gws.env.example deploy/gws/gws.env
    ```
 
-   Set `GWS_ADMIN_SUBJECT` to the reports user, and `KAFKA_BROKERS` and `KAFKA_TOPIC` for your Kafka.
+   Set `GWS_ADMIN_SUBJECT` to the reports user and `KAFKA_BROKERS` for your Kafka. Keep
+   `KAFKA_TOPIC=tlsoc.logs.google_workspace`: the TLSOC engine reads every `tlsoc.logs.*`
+   topic by itself, so nothing else needs configuring.
 3. Start Siphon:
 
    ```bash

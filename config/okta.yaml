@@ -22,7 +22,7 @@ output:
         output:
           kafka_franz:
             seed_brokers: [ "${KAFKA_BROKERS:localhost:9094}" ]
-            topic: ${KAFKA_TOPIC:okta}
+            topic: ${KAFKA_TOPIC:tlsoc.logs.okta}
             key: ${! meta("event_id") }
             max_in_flight: 1
       - output:

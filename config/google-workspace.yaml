@@ -34,7 +34,7 @@ output:
         output:
           kafka_franz:
             seed_brokers: [ "${KAFKA_BROKERS:localhost:9094}" ]
-            topic: ${KAFKA_TOPIC:google_workspace}
+            topic: ${KAFKA_TOPIC:tlsoc.logs.google_workspace}
             key: ${! meta("event_id") }
             max_in_flight: 1
       - output:
