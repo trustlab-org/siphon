@@ -9,14 +9,15 @@
 ## Features
 
 - Google Workspace audit logs from the Admin SDK Reports API: 14 log types, including login, admin, OAuth tokens, Drive, Gmail and SAML.
+- Okta System Log through an API Services app: OAuth 2.0 with a private key JWT and DPoP, read-only okta.logs.read scope.
 - One cursor per log type. A cursor moves forward only after the output confirms every event in the window.
 - Late events are caught: each poll re-checks the last few minutes, and a periodic sweep reaches back further per log type.
 - Deterministic event IDs for deduplication, also used as the Kafka message key.
 - API responses are kept as received; nested parameters are flattened into a `params` object.
-- Exponential backoff on rate limits and server errors. Log types the tenant's plan does not offer are re-checked hourly.
+- Exponential backoff on rate limits and server errors. Log types the tenant's plan does not offer are pre-checked hourly.
 - Prometheus metrics per log type: events sent, late events, poll errors and cursor lag.
-- Any Bento output: Kafka, S3, OpenSearch, Elasticsearch, HTTP or files.
-- One static binary, configured with a YAML file and an env file. No runtime to install.
+-  Built on Bento, so other Bento connectors can be added at build time 
+- One static binary, configured with a YAML file and an env file
 
 ## Installation
 
