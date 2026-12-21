@@ -49,6 +49,8 @@ func (g *Synth) Activity(app string, at time.Time) *reports.Activity {
 		a.Events = g.admin()
 	case "user_accounts":
 		a.Events = g.userAccounts()
+	case "mobile":
+		a.Events = g.mobile(user)
 	default:
 		a.Events = []*reports.ActivityEvents{{Type: "activity", Name: "synthetic_event"}}
 	}
@@ -116,6 +118,21 @@ func (g *Synth) admin() []*reports.ActivityEvents {
 func (g *Synth) userAccounts() []*reports.ActivityEvents {
 	name := g.pick("password_edit", "2sv_enroll", "2sv_disable", "recovery_email_edit", "recovery_phone_edit")
 	return []*reports.ActivityEvents{{Type: "account", Name: name}}
+}
+
+func (g *Synth) mobile(user string) []*reports.ActivityEvents {
+	device := g.pick("ANDROID", "iOS", "DESKTOP_CHROME", "WINDOWS")
+	model := map[string]string{"ANDROID": "Pixel 8", "iOS": "iPhone15,2", "DESKTOP_CHROME": "Chrome on Windows", "WINDOWS": "Latitude 5440"}[device]
+	return []*reports.ActivityEvents{{Type: "device_updates", Name: "DEVICE_REGISTER_UNREGISTER_EVENT", Parameters: []*reports.ActivityEventsParameters{
+		{Name: "ACCOUNT_STATE", Value: g.pick("REGISTERED", "REGISTERED", "UNREGISTERED")},
+		{Name: "DEVICE_TYPE", Value: device},
+		{Name: "DEVICE_ID", Value: strconv.FormatInt(g.rng.Int63(), 36)},
+		{Name: "RESOURCE_ID", Value: strconv.FormatInt(g.rng.Int63(), 36)},
+		{Name: "DEVICE_MODEL", Value: model},
+		{Name: "OS_VERSION", Value: g.pick("Android 15", "iOS 18.2", "Windows 11")},
+		{Name: "SERIAL_NUMBER", Value: fmt.Sprintf("SN%08d", g.rng.Intn(1e8))},
+		{Name: "USER_EMAIL", Value: user},
+	}}}
 }
 
 func (g *Synth) ip() string {

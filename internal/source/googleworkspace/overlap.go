@@ -12,6 +12,7 @@ var defaultOverlaps = map[string]time.Duration{
 	"drive":             30 * time.Minute,
 	"gmail":             30 * time.Minute,
 	"meet":              30 * time.Minute,
+	"mobile":            30 * time.Minute,
 	"saml":              30 * time.Minute,
 	"rules":             30 * time.Minute,
 	"user_accounts":     3 * time.Hour,

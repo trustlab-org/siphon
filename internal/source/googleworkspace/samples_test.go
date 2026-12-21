@@ -19,7 +19,7 @@ func TestWriteEngineSamples(t *testing.T) {
 	}
 	synth := fakegws.NewSynth(7, "example.ac.in", 20)
 	base := time.Date(2026, 10, 13, 9, 0, 0, 0, time.UTC)
-	for _, app := range []string{"login", "token", "drive", "admin", "user_accounts"} {
+	for _, app := range []string{"login", "token", "drive", "admin", "user_accounts", "mobile"} {
 		name := "google_workspace_" + app
 		var lines []byte
 		for i := range 6 {
