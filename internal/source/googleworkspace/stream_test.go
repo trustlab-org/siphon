@@ -15,6 +15,7 @@ import (
 	"github.com/HelixY2J/collector/internal/checkpoint"
 	"github.com/HelixY2J/collector/internal/dedupe"
 	"github.com/HelixY2J/collector/internal/envelope"
+	"github.com/HelixY2J/collector/internal/fakegws"
 	"github.com/HelixY2J/collector/internal/pull"
 )
 
@@ -176,6 +177,37 @@ func TestSplitFlattensParameters(t *testing.T) {
 	}
 	if len(vendor.Events[0].Parameters) != 3 {
 		t.Fatal("original parameters list must be kept")
+	}
+}
+
+func TestSplitKeepsDeviceParams(t *testing.T) {
+	synth := fakegws.NewSynth(1, "example.ac.in", 3)
+	a := synth.Activity("mobile", time.Date(2026, 12, 21, 9, 0, 0, 0, time.UTC))
+	evs, err := split(item(t, a), "mobile", envelope.Meta{SourceProgram: "google_workspace_mobile"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var env envelope.Envelope
+	if err := json.Unmarshal(evs[0].body, &env); err != nil {
+		t.Fatal(err)
+	}
+	if env.Meta.SourceProgram != "google_workspace_mobile" {
+		t.Fatalf("source_program = %q", env.Meta.SourceProgram)
+	}
+	var vendor struct {
+		Params map[string]any          `json:"params"`
+		Events []struct{ Name string } `json:"events"`
+	}
+	if err := json.Unmarshal([]byte(env.Raw), &vendor); err != nil {
+		t.Fatal(err)
+	}
+	if vendor.Events[0].Name != "DEVICE_REGISTER_UNREGISTER_EVENT" {
+		t.Fatalf("event = %q", vendor.Events[0].Name)
+	}
+	for _, p := range []string{"ACCOUNT_STATE", "DEVICE_TYPE", "DEVICE_ID", "RESOURCE_ID", "DEVICE_MODEL", "OS_VERSION", "SERIAL_NUMBER"} {
+		if s, ok := vendor.Params[p].(string); !ok || s == "" {
+			t.Errorf("params.%s missing: %+v", p, vendor.Params)
+		}
 	}
 }
 
